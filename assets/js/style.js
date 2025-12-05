@@ -1,58 +1,100 @@
 const inputs = document.querySelectorAll(".form-control");
 const bookMarkForm = document.querySelector(".BookMarkForm");
-let sites =JSON.parse(localStorage.getItem("sites") || "[]");
+let sites = JSON.parse(localStorage.getItem("sites") || "[]");
 const sitesData = document.querySelector(".sitesData");
 const deleteAllBtn = document.querySelector(".deleteAll");
 const searchInput = document.querySelector(".search-input");
-deleteAllBtn.addEventListener("click", ()=>{
+deleteAllBtn.addEventListener("click", () => {
 
     localStorage.removeItem("sites");
-    sites=[];
+    sites = [];
     displayData();
 
 })
 
 
-const validateSiteName = ()=>{
+const validateSiteName = () => {
     const regex = /^[A-Z][A-Za-z]{2,12}$/;
-   if(!regex.test(inputs[0].value)){
-    inputs[0].classList.remove('is-valid');
-    inputs[0].classList.add('is-invalid');
-    document.querySelector(".nameError").textContent="invalide site name";
-    return false;
-   }else{
-    inputs[0].classList.add('is-valid');
-    inputs[0].classList.remove('is-invalid');
-    document.querySelector(".nameError").textContent="";
-    return true;
-   }
+    if (!regex.test(inputs[0].value)) {
+        inputs[0].classList.remove('is-valid');
+        inputs[0].classList.add('is-invalid');
+        document.querySelector(".nameError").textContent = "The name must start with a capital letter";
+        return false;
+    } else {
+        inputs[0].classList.add('is-valid');
+        inputs[0].classList.remove('is-invalid');
+        document.querySelector(".nameError").textContent = "";
+        return true;
+    }
 
 };
 
-// const validateSiteEmail = ()=>{
-//     const regex = /^[A-Z][A-Za-z]{2,12}$/;
-//    if(!regex.test(inputs[2].value)){
-//     inputs[2].classList.remove('is-valid');
-//     inputs[2].classList.add('is-invalid');
-//     document.querySelector(".emailError").textContent="invalide site name";
-//     return false;
-//    }else{
-//     inputs[2].classList.add('is-valid');
-//     inputs[2].classList.remove('is-invalid');
-//     document.querySelector(".emailError").textContent="";
-//     return true;
-//    }
+const validateSiteURL = () => {
+    const regex = /^(https?:\/\/)?(www\.)[a-zA-Z0-9-]+(\.[a-zA-Z]{2,})(\/\S*)?$/;
+    if (!regex.test(inputs[1].value)) {
+        inputs[1].classList.remove('is-valid');
+        inputs[1].classList.add('is-invalid');
+        document.querySelector(".urlError").textContent = "Follow the URL instructions";
+        return false;
+    } else {
+        inputs[1].classList.add('is-valid');
+        inputs[1].classList.remove('is-invalid');
+        document.querySelector(".urlError").textContent = "";
+        return true;
+    }
 
-// };
+};
 
-inputs[0].addEventListener("input",validateSiteName);
+const validateSiteEmail = () => {
+    const regex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+    if (!regex.test(inputs[2].value)) {
+        inputs[2].classList.remove('is-valid');
+        inputs[2].classList.add('is-invalid');
+        document.querySelector(".emailError").textContent = "invalide email";
+        return false;
+    } else {
+        inputs[2].classList.add('is-valid');
+        inputs[2].classList.remove('is-invalid');
+        document.querySelector(".emailError").textContent = "";
+        return true;
+    }
+
+};
+
+const validateSitePass = () => {
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!regex.test(inputs[3].value)) {
+        inputs[3].classList.remove('is-valid');
+        inputs[3].classList.add('is-invalid');
+        document.querySelector(".passError").textContent = "Enter a password with at least 8 characters, including uppercase, lowercase and number";
+        return false;
+    } else {
+        inputs[3].classList.add('is-valid');
+        inputs[3].classList.remove('is-invalid');
+        document.querySelector(".passError").textContent = "";
+        return true;
+    }
+
+};
+
+// inputs[0].addEventListener("input",validateSiteName);
+// inputs[1].addEventListener("input",validateSiteURL);
 // inputs[2].addEventListener("input",validateSiteEmail);
+// inputs[3].addEventListener("input",validateSitePass);
 
 
-bookMarkForm.addEventListener("submit",(e)=>{
+const validators = [
+    validateSiteName, validateSiteURL, validateSiteEmail, validateSitePass
+];
+inputs.forEach((input, index) => {
+    input.addEventListener("input", validators[index])
+});
+
+
+bookMarkForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    if(!validateSiteName()){
-        alert("invalid data!");
+    if (!validateSiteName() || !validateSiteURL() || !validateSiteEmail() || !validateSitePass()) {
+        alert("invalid data! , please fill the all inputs");
         return;
     }
     const site = {
@@ -63,14 +105,14 @@ bookMarkForm.addEventListener("submit",(e)=>{
     }
     console.log(site);
     sites.push(site);
-    localStorage.setItem("sites",JSON.stringify(sites));
+    localStorage.setItem("sites", JSON.stringify(sites));
     displayData();
 });
 
-const displayData=()=>{
+const displayData = () => {
     console.log(sites);
 
-    const result = sites.map((site,index)=>
+    const result = sites.map((site, index) =>
         `<tr>
         <td>${index}</td>
         <td>${site.SiteName}</td>
@@ -81,29 +123,29 @@ const displayData=()=>{
         </td>
         </tr>`
     );
-console.log(result);
-document.querySelector(".sitesData").innerHTML = result;
+    console.log(result);
+    document.querySelector(".sitesData").innerHTML = result;
 }
 displayData();
 
 
-const deleteSite = (id)=>{
-    sites.splice(id,1);
-   localStorage.setItem("sites",JSON.stringify(sites));
+const deleteSite = (id) => {
+    sites.splice(id, 1);
+    localStorage.setItem("sites", JSON.stringify(sites));
     displayData();
 }
 
 
-searchInput.addEventListener("input",()=>{
+searchInput.addEventListener("input", () => {
 
 
     const filterText = searchInput.value.toLowerCase();
 
-    const filterSites = sites.filter( (site)=>{
+    const filterSites = sites.filter((site) => {
         return site.SiteName.toLowerCase().includes(filterText);
     })
 
-    const result = filterSites.map((site,index)=>
+    const result = filterSites.map((site, index) =>
         `<tr>
         <td>${index}</td>
         <td>${site.SiteName}</td>
@@ -115,8 +157,10 @@ searchInput.addEventListener("input",()=>{
         </tr>`
     );
     document.querySelector(".sitesData").innerHTML = result;
-    
+
 })
+
+
 
 
 
