@@ -34,7 +34,7 @@ const validateSiteURL = () => {
     if (!regex.test(inputs[1].value)) {
         inputs[1].classList.remove('is-valid');
         inputs[1].classList.add('is-invalid');
-        document.querySelector(".urlError").textContent = "Follow the URL instructions";
+        document.querySelector(".urlError").textContent = "Enter a valid URL starting with www and ending with a domain like .com or .net.";
         return false;
     } else {
         inputs[1].classList.add('is-valid');
@@ -50,7 +50,7 @@ const validateSiteEmail = () => {
     if (!regex.test(inputs[2].value)) {
         inputs[2].classList.remove('is-valid');
         inputs[2].classList.add('is-invalid');
-        document.querySelector(".emailError").textContent = "invalide email";
+        document.querySelector(".emailError").textContent = "Please provide your email (e.g., user@example.com)";
         return false;
     } else {
         inputs[2].classList.add('is-valid');
@@ -159,6 +159,9 @@ searchInput.addEventListener("input", () => {
     document.querySelector(".sitesData").innerHTML = result;
 
 })
+
+
+
 
 
 
