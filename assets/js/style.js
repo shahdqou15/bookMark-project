@@ -4,6 +4,8 @@ let sites = JSON.parse(localStorage.getItem("sites") || "[]");
 const sitesData = document.querySelector(".sitesData");
 const deleteAllBtn = document.querySelector(".deleteAll");
 const searchInput = document.querySelector(".search-input");
+let editData = null;
+
 deleteAllBtn.addEventListener("click", () => {
 
     localStorage.removeItem("sites");
@@ -103,8 +105,16 @@ bookMarkForm.addEventListener("submit", (e) => {
         UserEmail: inputs[2].value,
         UserPassword: inputs[3].value
     }
-    console.log(site);
-    sites.push(site);
+    if (editData !== null) {
+        sites[editData] = site;
+        editData = null;
+
+        document.querySelector(".main_btn").textContent = "Save";
+    }
+    else {
+        sites.push(site);
+    }
+    console.log(site);   
     localStorage.setItem("sites", JSON.stringify(sites));
     displayData();
 });
@@ -118,8 +128,13 @@ const displayData = () => {
         <td>${site.SiteName}</td>
         <td>${site.SiteURL}</td>
         <td>
-        <a href="./details.html?id=${index}">details</a>
-        <button onclick='deleteSite(${index})' class="btn btn-outline-danger ms-3" >delete</button>        
+        <a href="./details.html?id=${index}" class="icon-link icon-link-hover text-success" >details</a>
+        </td>
+        <td>
+        <button onclick='deleteSite(${index})' class="btn btn-outline-danger" >delete</button>        
+        </td>
+        <td>
+        <button onclick='editSite(${index})' class="btn btn-outline-info">edit</button>
         </td>
         </tr>`
     );
@@ -159,6 +174,23 @@ searchInput.addEventListener("input", () => {
     document.querySelector(".sitesData").innerHTML = result;
 
 })
+
+const editSite = (index) => {
+
+    editData = index;
+    // inputs[0].value = sites[index].SiteName;
+    // inputs[1].value = sites[index].SiteURL;
+    // inputs[2].value = sites[index].UserEmail;
+    // inputs[3].value = sites[index].UserPassword;
+    inputs.forEach((input, i) => {
+        input.value = Object.values(sites[index])[i];
+    });
+
+    document.querySelector(".main_btn").textContent = "update";
+
+};
+
+
 
 
 
